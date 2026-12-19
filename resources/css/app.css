@@ -114,7 +114,8 @@ table.tbl td{padding:11.2px 12px;border-bottom:1px solid var(--border);vertical-
 .seg-bar{display:flex;gap:6px}
 .seg-bar span{flex:1;height:8px;border-radius:999px;background:rgba(127,150,175,.45)}
 .seg-bar span.on{background:var(--ink)}
-.login-wrap{max-width:1024px;margin:0 auto;padding:0 16px 40px;min-height:100dvh}
+.login-wrap{max-width:1024px;margin:0 auto;padding:24px 16px;min-height:100dvh;display:flex;align-items:center;justify-content:center}
+.login-grid{width:100%}
 .login-grid{display:grid;gap:16px;align-items:center}
 @media(min-width:768px){.login-grid{grid-template-columns:1fr 1fr}}
 .hero-tile{background:rgba(255,255,255,.45);border-radius:24px;padding:12px 8px;text-align:center}
