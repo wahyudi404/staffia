@@ -1,6 +1,6 @@
 # Staffia
 
-Human resource information system for small companies: employee
+Human resource information system for companies: employee
 records, attendance, leave, overtime, monthly payroll with
 printable payslips, and reports computed from real data.
 
