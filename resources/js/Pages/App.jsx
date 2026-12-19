@@ -1228,11 +1228,13 @@ function ReportsPage({ data }) {
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 800 }}><BarChart3 size={19} /> Reports {data.monthLabel}</div>
             <p style={{ fontSize: 14, color: 'var(--dim)', margin: '4px 0 0' }}>Payroll and attendance recap for the selected month.</p>
           </div>
-          <Field label="Month">
-            <input type="month" className="input" value={data.month}
-              onChange={(e) => router.visit('/reports?month=' + e.target.value, { preserveScroll: true })} />
-          </Field>
-          <button className="btn btn-soft no-print" onClick={() => window.print()}><Printer size={15} /> Print</button>
+          <div className="reports-actions">
+            <Field label="Month">
+              <input type="month" className="input" value={data.month}
+                onChange={(e) => router.visit('/reports?month=' + e.target.value, { preserveScroll: true })} />
+            </Field>
+            <button className="btn btn-soft no-print" onClick={() => window.print()}><Printer size={15} /> Print</button>
+          </div>
         </div>
       </section>
       <div className="grid-gap desk-2">
