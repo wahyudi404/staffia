@@ -1266,7 +1266,7 @@ function ReportsPage({ data }) {
           <div style={{ display: 'grid', gap: 14, marginTop: 14 }}>
             {data.salaryByMonth.map((m) => (
               <div key={m.month}>
-                <div className="desk-only" style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                <div className="desk-flex" style={{ alignItems: 'center', gap: 12 }}>
                   <span style={{ width: 128, flexShrink: 0, fontSize: 14, fontWeight: 600 }}>{m.monthLabel}</span>
                   <div className="bar-track" style={{ flex: 1, height: 12 }}>
                     <div className="bar-fill" style={{ width: `${(m.totalNet / maxMonth) * 100}%`, background: 'var(--lime)' }} />
