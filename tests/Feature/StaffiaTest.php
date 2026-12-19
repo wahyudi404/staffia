@@ -114,6 +114,12 @@ class StaffiaTest extends TestCase {
   $res=$this->actingAs($this->admin)->get('/export/payroll');
   $this->assertStringContainsString('5700000',$res->streamedContent()); }
 
+ public function test_all_pages_load_for_admin_and_employee(): void {
+  foreach (['/','/employees','/attendance','/leave','/overtime','/payroll','/reports','/settings'] as $url) {
+   $this->actingAs($this->admin)->get($url)->assertOk(); }
+  foreach (['/','/attendance','/leave','/overtime','/payslips','/settings'] as $url) {
+   $this->actingAs($this->empUser)->get($url)->assertOk(); } }
+
  public function test_account_management_rules(): void {
   $this->actingAs($this->admin)->post('/accounts',['username'=>'sari','password'=>'secret',
    'role'=>'employee','employeeId'=>null])->assertRedirect();
