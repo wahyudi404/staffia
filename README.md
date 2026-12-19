@@ -92,7 +92,7 @@ You need PHP 8.2+ with the usual Laravel extensions, Composer, and
 Node.js.
 
 ```bash
-git clone https://github.com/wxyz47/staffia.git
+git clone https://github.com/wahyudi404/staffia.git
 cd staffia
 composer install
 npm install
