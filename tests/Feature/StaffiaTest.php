@@ -120,6 +120,19 @@ class StaffiaTest extends TestCase {
   foreach (['/','/attendance','/leave','/overtime','/payslips','/settings'] as $url) {
    $this->actingAs($this->empUser)->get($url)->assertOk(); } }
 
+ public function test_attendance_leave_overtime_pagination(): void {
+  for ($i=1;$i<=25;$i++) {
+   Attendance::create(['employee_id'=>$this->emp->id,'date'=>now()->subDays($i)->format('Y-m-d'),'check_in'=>'07:45','status'=>'present','note'=>'']);
+   LeaveRequest::create(['employee_id'=>$this->emp->id,'type'=>'permit','start_date'=>now()->format('Y-m-d'),'end_date'=>now()->format('Y-m-d'),'days'=>1,'reason'=>'x','status'=>'pending','admin_note'=>'']);
+   Overtime::create(['employee_id'=>$this->emp->id,'date'=>now()->subDays($i)->format('Y-m-d'),'hours'=>1,'note'=>'','status'=>'approved','pay'=>50000]); }
+  foreach (['/attendance','/leave','/overtime'] as $url) {
+   $res=$this->actingAs($this->admin)->get($url.'?page=2')->assertOk();
+   $props=$res->viewData('page')['props']['data'];
+   $this->assertSame(25,$props['total']); $this->assertSame(2,$props['pageNum']);
+   $this->assertSame(2,$props['totalPages']); $this->assertCount(5,$props['rows']); }
+  $res=$this->actingAs($this->admin)->get('/overtime');
+  $this->assertSame(1250000,$res->viewData('page')['props']['data']['approvedPay']); }
+
  public function test_account_management_rules(): void {
   $this->actingAs($this->admin)->post('/accounts',['username'=>'sari','password'=>'secret',
    'role'=>'employee','employeeId'=>null])->assertRedirect();

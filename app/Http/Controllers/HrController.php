@@ -138,7 +138,9 @@ class HrController extends Controller {
   if($r->query('month')) $q->where('date','like',$r->query('month').'%');
   if($r->user()->isAdmin() && $r->query('employeeId')) $q->where('employee_id',$r->query('employeeId'));
   if($r->query('status')) $q->where('status',$r->query('status'));
-  return $this->page($r,'attendance',['rows'=>$q->orderByDesc('date')->orderByDesc('id')->limit(200)->get()->map(fn($a)=>$this->attArray($a))->all(),
+  $p=$q->orderByDesc('date')->orderByDesc('id')->paginate(20)->withQueryString();
+  return $this->page($r,'attendance',['rows'=>collect($p->items())->map(fn($a)=>$this->attArray($a))->all(),
+   'total'=>$p->total(),'pageNum'=>$p->currentPage(),'totalPages'=>$p->lastPage(),
    'employees'=>$r->user()->isAdmin()? $this->employeesList():[],
    'recap'=>$this->attendanceRecap($r->query('month',now()->format('Y-m'))),
    'month'=>$r->query('month',now()->format('Y-m')),
@@ -181,7 +183,9 @@ class HrController extends Controller {
   if(!$r->user()->isAdmin()) $q->where('employee_id',$this->ownId($r)??0);
   if($r->query('status')) $q->where('status',$r->query('status'));
   $emp=$this->ownId($r)? Employee::find($this->ownId($r)):null;
-  return $this->page($r,'leave',['rows'=>$q->latest('id')->limit(200)->get()->map(fn($l)=>$this->leaveArray($l))->all(),
+  $p=$q->latest('id')->paginate(20)->withQueryString();
+  return $this->page($r,'leave',['rows'=>collect($p->items())->map(fn($l)=>$this->leaveArray($l))->all(),
+   'total'=>$p->total(),'pageNum'=>$p->currentPage(),'totalPages'=>$p->lastPage(),
    'employees'=>$r->user()->isAdmin()? $this->employeesList():[],
    'leaveBalance'=>$emp?->leave_balance,'filters'=>['status'=>$r->query('status','')]]); }
  public function createLeave(Request $r){
@@ -208,7 +212,10 @@ class HrController extends Controller {
   if(!$r->user()->isAdmin()) $q->where('employee_id',$this->ownId($r)??0);
   if($r->query('status')) $q->where('status',$r->query('status'));
   if($r->query('month')) $q->where('date','like',$r->query('month').'%');
-  return $this->page($r,'overtime',['rows'=>$q->orderByDesc('date')->orderByDesc('id')->limit(200)->get()->map(fn($o)=>$this->otArray($o))->all(),
+  $approvedPay=(clone $q)->where('status','approved')->sum('pay');
+  $p=$q->orderByDesc('date')->orderByDesc('id')->paginate(20)->withQueryString();
+  return $this->page($r,'overtime',['rows'=>collect($p->items())->map(fn($o)=>$this->otArray($o))->all(),
+   'total'=>$p->total(),'pageNum'=>$p->currentPage(),'totalPages'=>$p->lastPage(),'approvedPay'=>(int)$approvedPay,
    'employees'=>$r->user()->isAdmin()? $this->employeesList():[],'rate'=>$this->settings()['overtimeRate'],
    'filters'=>['status'=>$r->query('status',''),'month'=>$r->query('month','')]]); }
  public function saveOvertime(Request $r){

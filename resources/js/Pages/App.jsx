@@ -66,6 +66,18 @@ const qs = (obj) => {
   Object.entries(obj).forEach(([k, v]) => { if (v !== '' && v != null) p.set(k, v); });
   const s = p.toString(); return s ? '?' + s : '';
 };
+function Pager({ data, path, filters }) {
+  if (!data.totalPages || data.totalPages <= 1) return null;
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 8, justifyContent: 'flex-end', marginTop: 16, fontSize: 13, fontWeight: 600, color: 'var(--dim)' }}>
+      <button className="btn btn-soft btn-sm" disabled={data.pageNum <= 1}
+        onClick={() => router.visit(path + qs({ ...filters, page: data.pageNum - 1 }), { preserveScroll: true })}>Previous</button>
+      Page {data.pageNum} of {data.totalPages}
+      <button className="btn btn-soft btn-sm" disabled={data.pageNum >= data.totalPages}
+        onClick={() => router.visit(path + qs({ ...filters, page: data.pageNum + 1 }), { preserveScroll: true })}>Next</button>
+    </div>
+  );
+}
 const post = (url, data, done) => router.post(url, data, { preserveScroll: true, onSuccess: done });
 const put = (url, data, done) => router.put(url, data, { preserveScroll: true, onSuccess: done });
 const del = (url, done) => router.delete(url, { preserveScroll: true, onSuccess: done });
@@ -607,6 +619,7 @@ function AttendancePage({ props, data }) {
               );
             })}</div>
           )}
+          <Pager data={data} path="/attendance" filters={{ month: data.month }} />
         </section>
       </>
     );
@@ -647,7 +660,7 @@ function AttendancePage({ props, data }) {
             <style>{`@media(min-width:1024px){.att-filters{grid-template-columns:repeat(4,1fr)!important}}`}</style>
           </section>
           <section className="card">
-            <CardTitle icon={Clock} title={`Attendance${filters.date ? ' ' + fmtDate(filters.date) : ''} (${data.rows.length})`} />
+            <CardTitle icon={Clock} title={`Attendance${filters.date ? ' ' + fmtDate(filters.date) : ''} (${data.total})`} />
             {data.rows.length === 0 ? <div className="empty">No attendance records found.</div> : <>
               <div className="desk-only table-wrap" style={{ marginTop: 10 }}>
                 <table className="tbl"><thead><tr><th>Employee</th><th>Department</th><th>Date</th><th>Status</th><th>In</th><th>Out</th><th>Note</th><th>Actions</th></tr></thead>
@@ -685,6 +698,7 @@ function AttendancePage({ props, data }) {
                 ))}
               </div>
             </>}
+            <Pager data={data} path="/attendance" filters={filters} />
           </section>
         </>
       ) : (
@@ -812,7 +826,7 @@ function LeavePage({ props, data }) {
         </div>
       )}
       <section className="card">
-        <CardTitle icon={CalendarDays} title={`${isAdmin ? 'Leave & Time Off Requests' : 'My Requests'} (${data.rows.length})`} />
+        <CardTitle icon={CalendarDays} title={`${isAdmin ? 'Leave & Time Off Requests' : 'My Requests'} (${data.total})`} />
         {data.rows.length === 0 ? <div className="empty">No leave requests found.</div> : (
           <div className="grid-gap desk-2" style={{ marginTop: 14 }}>
             {data.rows.map((l) => (
@@ -825,6 +839,7 @@ function LeavePage({ props, data }) {
             ))}
           </div>
         )}
+        <Pager data={data} path="/leave" filters={data.filters} />
       </section>
       {decide ? <DecideLeaveModal decide={decide} onClose={() => setDecide(null)} /> : null}
       {create ? <CreateLeaveModal onClose={() => setCreate(false)} /> : null}
@@ -882,7 +897,7 @@ function OvertimePage({ props, data }) {
   const [formRow, setFormRow] = useState(undefined);
   const [delRow, setDelRow] = useState(null);
   const status = data.filters.status;
-  const approvedPay = data.rows.filter((o) => o.status === 'approved').reduce((s, o) => s + o.pay, 0);
+  const approvedPay = data.approvedPay ?? 0;
   const setStatus = (s) => router.visit('/overtime' + qs({ status: s, month: data.filters.month }), { preserveScroll: true, preserveState: true });
   return (
     <>
@@ -932,7 +947,7 @@ function OvertimePage({ props, data }) {
         </div>
       )}
       <section className="card">
-        <CardTitle icon={Zap} title={`Overtime Records (${data.rows.length})`} />
+        <CardTitle icon={Zap} title={`Overtime Records (${data.total})`} />
         {data.rows.length === 0 ? <div className="empty">No overtime records found.</div> : isAdmin ? (
           <>
             <div className="desk-only table-wrap" style={{ marginTop: 10 }}>
@@ -996,6 +1011,7 @@ function OvertimePage({ props, data }) {
             </div>
           ))}</div>
         )}
+        <Pager data={data} path="/overtime" filters={data.filters} />
       </section>
       {formRow !== undefined ? <OvertimeForm props={props} data={data} row={formRow} onClose={() => setFormRow(undefined)} /> : null}
       {delRow ? <Confirm title="Delete Overtime" text={`Delete the overtime record for ${delRow.employeeName} on ${fmtDate(delRow.date)}?`}
